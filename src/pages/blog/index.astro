@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<Base title="Writing" description="Notes on design, engineering and craft.">
+  <section class="wrap head">
+    <span class="eyebrow mono">Writing · {posts.length} posts</span>
+    <h1 class="serif">Notes &amp; <em>essays</em></h1>
+    <p class="muted">Thoughts on design, engineering and the craft of building for the web.
+      Subscribe via <a href="/rss.xml" class="link">RSS</a>.</p>
+  </section>
+  <section class="wrap list">
+    <PostList posts={posts} />
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(3rem, 2rem + 6vw, 7rem) clamp(2rem, 1rem + 3vw, 4rem); }
+  h1 { font-size: var(--step-5); line-height: 0.95; letter-spacing: -0.035em; margin-block: 1rem; }
+  h1 em { color: var(--accent); }
+  .head p { max-width: 50ch; font-size: var(--step-1); }
+  .head a { color: var(--ink); }
+  .list { padding-bottom: 7rem; }
+</style>

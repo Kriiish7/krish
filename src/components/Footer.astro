@@ -1,0 +1,60 @@
+---
+import { site } from '../site.config';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="giant serif" aria-hidden="true">{site.name}<span>.</span></div>
+    <div class="row">
+      <span class="mono muted">© {year} {site.fullName}</span>
+      <ul>
+        {site.socials.map((s) => (
+          <li><a class="link mono" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
+        ))}
+        <li><a class="link mono" href="/rss.xml">RSS</a></li>
+      </ul>
+      <a href="#main" class="mono link">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .giant {
+    font-size: clamp(5rem, 24vw, 22rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: var(--ink);
+    opacity: 0.92;
+    margin-bottom: 2rem;
+    user-select: none;
+  }
+  .giant span {
+    color: var(--accent);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+  }
+  @media (max-width: 760px) {
+    .footer {
+      padding-bottom: 6rem;
+    }
+  }
+</style>

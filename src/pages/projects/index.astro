@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.year - a.data.year || a.data.order - b.data.order
+);
+---
+
+<Base title="Work" description="Selected projects, experiments and case studies.">
+  <section class="wrap page-head">
+    <span class="eyebrow mono">Work · {projects.length} projects</span>
+    <h1 class="serif">Things I’ve <em>made</em></h1>
+    <p class="muted">Products, experiments and systems — a mix of client work and personal projects.</p>
+  </section>
+  <section class="wrap grid">
+    {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    padding-block: clamp(3rem, 2rem + 6vw, 7rem) clamp(2rem, 1rem + 3vw, 4rem);
+  }
+  h1 {
+    font-size: var(--step-5);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    margin-block: 1rem;
+  }
+  h1 em { color: var(--accent); }
+  .page-head p { max-width: 50ch; font-size: var(--step-1); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3.5rem 2.5rem;
+    padding-bottom: 7rem;
+  }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>

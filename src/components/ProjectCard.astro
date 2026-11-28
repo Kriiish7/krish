@@ -1,0 +1,131 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { title, summary, year, role, stack, colors } = project.data;
+const [c1, c2] = colors;
+const num = String(index + 1).padStart(2, '0');
+---
+
+<a
+  href={`/projects/${project.id}`}
+  class="card reveal"
+  style={`--c1:${c1};--c2:${c2};--d:${(index % 2) * 0.12}s`}
+>
+  <div class="cover" transition:name={`cover-${project.id}`}>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <span class="cover-title serif">{title}</span>
+    <span class="num mono">{num}</span>
+  </div>
+  <div class="meta">
+    <div>
+      <h3>{title} <span class="arrow">↗</span></h3>
+      <p class="muted">{summary}</p>
+    </div>
+    <div class="side mono muted">
+      <span>{year}</span>
+      <span>{role}</span>
+    </div>
+  </div>
+  <ul class="stack">
+    {stack.map((s) => <li class="tag">{s}</li>)}
+  </ul>
+</a>
+
+<style>
+  .card {
+    display: block;
+  }
+  .cover {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--paper-2);
+    isolation: isolate;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    transition: transform 1.2s var(--ease);
+    z-index: -1;
+  }
+  .b1 {
+    width: 70%;
+    aspect-ratio: 1;
+    left: -10%;
+    top: -15%;
+    background: var(--c1);
+  }
+  .b2 {
+    width: 60%;
+    aspect-ratio: 1;
+    right: -10%;
+    bottom: -20%;
+    background: var(--c2);
+  }
+  .card:hover .b1 {
+    transform: translate(18%, 12%) scale(1.1);
+  }
+  .card:hover .b2 {
+    transform: translate(-14%, -10%) scale(1.15);
+  }
+  .cover-title {
+    position: absolute;
+    inset: auto 1.5rem 1.1rem;
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: #16130f;
+    mix-blend-mode: multiply;
+    transition: transform 0.8s var(--ease);
+  }
+  .card:hover .cover-title {
+    transform: translateY(-6px);
+  }
+  .num {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.3rem;
+    color: #16130f;
+    opacity: 0.7;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-top: 1.1rem;
+  }
+  h3 {
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .meta p {
+    margin-top: 0.25rem;
+    max-width: 44ch;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin-top: 0.9rem;
+  }
+</style>

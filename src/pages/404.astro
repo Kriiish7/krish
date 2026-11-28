@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found">
+  <section class="wrap nf">
+    <span class="mono muted">Error 404</span>
+    <h1 class="serif">Lost <em>the plot.</em></h1>
+    <p class="muted">The page you’re looking for has wandered off.</p>
+    <a href="/" class="btn btn-solid">Take me home <span class="arrow">↗</span></a>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.25rem; }
+  h1 { font-size: var(--step-5); line-height: 0.95; letter-spacing: -0.035em; }
+  h1 em { color: var(--accent); }
+</style>

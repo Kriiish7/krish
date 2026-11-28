@@ -1,0 +1,60 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const { title, description, date, tags } = post.data;
+const { Content } = await render(post);
+const words = (post.body ?? '').split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 230));
+const fmt = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base title={title} description={description} type="article">
+  <div class="progress" aria-hidden="true"></div>
+  <article class="wrap post">
+    <header>
+      <a href="/blog" class="mono muted link">← All writing</a>
+      <h1 class="serif">{title}</h1>
+      <p class="desc">{description}</p>
+      <div class="meta mono muted">
+        <time datetime={date.toISOString()}>{fmt}</time>
+        <span>·</span>
+        <span>{minutes} min read</span>
+        {tags.map((t) => <span class="tag">{t}</span>)}
+      </div>
+    </header>
+    <div class="prose"><Content /></div>
+    <footer class="end">
+      <span class="serif">Thanks for reading.</span>
+      <p class="muted">Questions or thoughts? <a href={`mailto:${site.email}`} class="link" style="color:var(--ink)">Send me a note</a>.</p>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .post { max-width: 760px; padding-block: clamp(3rem, 2rem + 5vw, 6rem) 7rem; }
+  h1 { font-size: var(--step-4); line-height: 1; letter-spacing: -0.03em; margin-top: 1.5rem; }
+  .desc { font-size: var(--step-1); color: var(--ink-2); margin-top: 1rem; }
+  .meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
+    margin-top: 1.5rem; padding-bottom: 2rem; margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .end { margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .end .serif { font-size: var(--step-3); font-style: italic; }
+  .progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+    background: var(--accent); transform-origin: 0 50%; transform: scaleX(0);
+    animation: grow linear both; animation-timeline: scroll(root);
+  }
+  @keyframes grow { to { transform: scaleX(1); } }
+  @supports not (animation-timeline: scroll()) { .progress { display: none; } }
+</style>

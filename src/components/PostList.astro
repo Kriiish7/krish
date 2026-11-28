@@ -1,0 +1,90 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+const { posts } = Astro.props;
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+---
+
+<ol class="posts">
+  {
+    posts.map((post, i) => (
+      <li class="reveal" style={`--d:${i * 0.06}s`}>
+        <a href={`/blog/${post.id}`} class="row">
+          <time class="mono muted" datetime={post.data.date.toISOString()}>
+            {fmt(post.data.date)}
+          </time>
+          <div class="body">
+            <h3 class="title">{post.data.title}</h3>
+            <p class="muted">{post.data.description}</p>
+          </div>
+          <span class="go arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .posts {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9rem 1fr auto;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 1.6rem 0;
+  }
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0 -1rem;
+    border-radius: 14px;
+    background: var(--paper-2);
+    opacity: 0;
+    transform: scaleY(0.85);
+    transition: opacity 0.35s var(--ease), transform 0.45s var(--ease);
+    z-index: -1;
+  }
+  .row:hover::before {
+    opacity: 1;
+    transform: none;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-2);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    transition: color 0.25s;
+  }
+  .row:hover .title {
+    color: var(--accent-ink);
+  }
+  .body p {
+    margin-top: 0.35rem;
+    max-width: 60ch;
+  }
+  .go {
+    font-size: 1.3rem;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem 1rem;
+    }
+    time {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

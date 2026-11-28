@@ -1,0 +1,110 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+const { project, next } = Astro.props;
+const { title, summary, year, role, stack, url, repo, colors } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={title} description={summary} type="article">
+  <article>
+    <header class="wrap head">
+      <a href="/projects" class="mono muted link">← All work</a>
+      <h1 class="serif">{title}</h1>
+      <p class="summary">{summary}</p>
+    </header>
+
+    <div class="wrap">
+      <div class="cover" style={`--c1:${colors[0]};--c2:${colors[1]}`} transition:name={`cover-${project.id}`}>
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+      </div>
+    </div>
+
+    <div class="wrap body">
+      <aside class="facts">
+        <dl>
+          <div><dt class="mono muted">Year</dt><dd>{year}</dd></div>
+          <div><dt class="mono muted">Role</dt><dd>{role}</dd></div>
+          <div>
+            <dt class="mono muted">Stack</dt>
+            <dd class="tags">{stack.map((s) => <span class="tag">{s}</span>)}</dd>
+          </div>
+        </dl>
+        <div class="links">
+          {url && <a href={url} class="btn btn-solid" target="_blank" rel="noopener noreferrer">Visit site <span class="arrow">↗</span></a>}
+          {repo && <a href={repo} class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Source <span class="arrow">↗</span></a>}
+        </div>
+      </aside>
+      <div class="prose"><Content /></div>
+    </div>
+
+    {next.id !== project.id && (
+      <a href={`/projects/${next.id}`} class="wrap next">
+        <span class="mono muted">Next project</span>
+        <span class="serif next-title">{next.data.title} <span class="arrow">↗</span></span>
+      </a>
+    )}
+  </article>
+</Base>
+
+<style>
+  .head { padding-block: clamp(3rem, 2rem + 5vw, 6rem) 2.5rem; }
+  h1 {
+    font-size: var(--step-5);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    margin-top: 1.5rem;
+  }
+  .summary { max-width: 40ch; font-size: var(--step-2); line-height: 1.35; color: var(--ink-2); margin-top: 1.25rem; }
+  .cover {
+    position: relative;
+    aspect-ratio: 21 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--paper-2);
+    isolation: isolate;
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); z-index: -1; animation: drift 14s ease-in-out infinite alternate; }
+  .b1 { width: 55%; aspect-ratio: 1; left: -5%; top: -40%; background: var(--c1); }
+  .b2 { width: 50%; aspect-ratio: 1; right: -5%; bottom: -50%; background: var(--c2); animation-delay: -7s; }
+  @keyframes drift { to { transform: translate(15%, 10%) scale(1.1); } }
+  .body {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+  .facts { position: sticky; top: 7rem; align-self: start; }
+  dl > div { padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  dd { margin-top: 0.3rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+  .next {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block: 4rem 6rem;
+    border-top: 1px solid var(--line);
+  }
+  .next-title { font-size: var(--step-4); line-height: 1; transition: color 0.3s; }
+  .next:hover .next-title { color: var(--accent); }
+  @media (max-width: 860px) {
+    .body { grid-template-columns: 1fr; }
+    .facts { position: static; }
+    .cover { aspect-ratio: 4 / 3; }
+  }
+</style>
