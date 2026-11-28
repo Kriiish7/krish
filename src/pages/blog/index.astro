@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 
-const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+const allPosts = (await getCollection('blog', (p) => !p.data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+const posts = allPosts;
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 ---
 
 <Base title="Writing" description="Notes on design, engineering and craft.">
@@ -16,9 +18,43 @@ const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
       Subscribe via <a href="/rss.xml" class="link">RSS</a>.</p>
   </section>
   <section class="wrap list">
+    {
+      tags.length > 1 && (
+        <ui-segmented-control class="filter" aria-label="Filter posts by topic" default-value="all">
+          <ui-segmented-control-indicator class="filter-ind" />
+          <ui-segmented-control-item class="filter-item" value="all">All</ui-segmented-control-item>
+          {tags.map((t) => (
+            <ui-segmented-control-item class="filter-item" value={t}>{t}</ui-segmented-control-item>
+          ))}
+        </ui-segmented-control>
+      )
+    }
     <PostList posts={posts} />
+    <p class="none muted" hidden>No posts with that tag yet.</p>
   </section>
 </Base>
+
+<script>
+  import '@ui-sdk/web/segmented-control';
+
+  document.addEventListener('astro:page-load', () => {
+    const control = document.querySelector('ui-segmented-control.filter');
+    if (!control) return;
+    control.addEventListener('valuechange', (event) => {
+      const tag = (event as CustomEvent<{ value: string | null }>).detail.value ?? 'all';
+      let shown = 0;
+      document.querySelectorAll<HTMLElement>('.posts > li').forEach((li) => {
+        const match = tag === 'all' || (li.dataset.tags ?? '').split(' ').includes(tag);
+        li.hidden = !match;
+        if (match) {
+          li.classList.add('in');
+          shown++;
+        }
+      });
+      document.querySelector<HTMLElement>('.none')!.hidden = shown > 0;
+    });
+  });
+</script>
 
 <style>
   .head { padding-block: clamp(3rem, 2rem + 6vw, 7rem) clamp(2rem, 1rem + 3vw, 4rem); }
@@ -27,4 +63,42 @@ const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
   .head p { max-width: 50ch; font-size: var(--step-1); }
   .head a { color: var(--ink); }
   .list { padding-bottom: 7rem; }
+  .filter {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    isolation: isolate;
+    padding: 0.3rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--paper-2) 60%, transparent);
+  }
+  .filter-ind {
+    position: absolute;
+    z-index: -1;
+    top: var(--segmented-control-indicator-top);
+    left: var(--segmented-control-indicator-left);
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    border-radius: 999px;
+    background: var(--ink);
+    transition: top 0.35s var(--ease), left 0.35s var(--ease), width 0.35s var(--ease), height 0.35s var(--ease);
+  }
+  .filter-ind[data-activation-direction='none'] { transition: none; }
+  .filter-item {
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: capitalize;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  .filter-item:hover { color: var(--ink); }
+  .filter-item[data-checked] { color: var(--paper); }
+  .filter-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .none { padding-block: 2rem; }
 </style>

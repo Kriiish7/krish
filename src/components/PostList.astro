@@ -12,7 +12,7 @@ const fmt = (d: Date) =>
 <ol class="posts">
   {
     posts.map((post, i) => (
-      <li class="reveal" style={`--d:${i * 0.06}s`}>
+      <li class="reveal" style={`--d:${i * 0.06}s`} data-tags={post.data.tags.join(' ')}>
         <a href={`/blog/${post.id}`} class="row">
           <time class="mono muted" datetime={post.data.date.toISOString()}>
             {fmt(post.data.date)}
@@ -32,6 +32,9 @@ const fmt = (d: Date) =>
   .posts {
     list-style: none;
     padding: 0;
+  }
+  li[hidden] {
+    display: none;
   }
   li {
     border-bottom: 1px solid var(--line);

@@ -66,7 +66,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </main>
     <Footer />
 
+    <ui-toast-region class="toasts" side="bottom" align="center" transition:persist>
+      <template>
+        <ui-toast>
+          <span class="toast-dot" aria-hidden="true">✓</span>
+          <ui-toast-title></ui-toast-title>
+          <ui-toast-description></ui-toast-description>
+        </ui-toast>
+      </template>
+    </ui-toast-region>
+
     <script>
+      import '@ui-sdk/web/toast';
+      import { copyEmail } from '../scripts/site';
+
+      // Any element with data-copy-email copies the address and shows a toast.
+      document.addEventListener('click', (e) => {
+        const el = (e.target as Element).closest<HTMLElement>('[data-copy-email]');
+        if (el) copyEmail(el.dataset.copyEmail!);
+      });
+
       // Reveal elements as they scroll into view; re-runs after each client-side navigation.
       function initReveal() {
         const els = document.querySelectorAll<HTMLElement>('.reveal:not(.in)');

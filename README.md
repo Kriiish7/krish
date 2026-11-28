@@ -29,3 +29,14 @@ npm run preview
 - Floating bottom nav on mobile
 - RSS (`/rss.xml`), sitemap, Open Graph tags and a 404 page
 - Blog posts with a reading-time estimate and a reading progress bar
+
+## UI SDK
+
+Interactive parts use [UI SDK](https://ui-sdk.dev) web components (`@ui-sdk/web`), which are unstyled and accessible and are styled here with the site's own tokens:
+
+- **⌘K / Ctrl+K command menu** (`src/components/CommandMenu.astro`): Dialog + Command. Jump to any page, project or post, toggle the theme, or copy your email.
+- **Tooltips** on the header buttons and the copy-email button.
+- **Toasts** (`ui-toast-region` in `src/layouts/Base.astro`). Add `data-copy-email="you@site.com"` to any button to copy the address and show a toast.
+- **Segmented control** to filter posts by tag on `/blog`.
+
+The package docs ship in `node_modules/@ui-sdk/web/docs/`.

@@ -1,5 +1,6 @@
 ---
 import { nav, site } from '../site.config';
+import CommandMenu from './CommandMenu.astro';
 const path = Astro.url.pathname;
 const isActive = (href: string) => !href.includes('#') && path.startsWith(href);
 ---
@@ -26,17 +27,23 @@ const isActive = (href: string) => !href.includes('#') && path.startsWith(href);
 
     <div class="right">
       <span class="mono muted clock" data-tz={site.timezone} aria-hidden="true">--:--</span>
-      <button class="theme" type="button" aria-label="Toggle colour theme">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <circle cx="12" cy="12" r="5" fill="currentColor"></circle>
-          <path
-            class="rays"
-            d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"></path>
-        </svg>
-      </button>
+      <CommandMenu />
+      <ui-tooltip>
+        <ui-tooltip-trigger>
+          <button class="theme" type="button" aria-label="Toggle colour theme">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" fill="currentColor"></circle>
+              <path
+                class="rays"
+                d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"></path>
+            </svg>
+          </button>
+        </ui-tooltip-trigger>
+        <ui-tooltip-content class="tip" side="bottom">Toggle theme</ui-tooltip-content>
+      </ui-tooltip>
     </div>
   </div>
 </header>
@@ -143,24 +150,15 @@ const isActive = (href: string) => !href.includes('#') && path.startsWith(href);
 </style>
 
 <script>
+  import '@ui-sdk/web/tooltip';
+  import { toggleTheme } from '../scripts/site';
+
   function initHeader() {
     // Theme toggle
     const btn = document.querySelector<HTMLButtonElement>('.theme');
     if (btn && !btn.dataset.bound) {
       btn.dataset.bound = '1';
-      btn.addEventListener('click', () => {
-        const root = document.documentElement;
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        const swap = () => {
-          root.dataset.theme = next;
-          try {
-            localStorage.setItem('theme', next);
-          } catch {}
-        };
-        // Smooth cross-fade where supported.
-        const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-        d.startViewTransition ? d.startViewTransition(swap) : swap();
-      });
+      btn.addEventListener('click', toggleTheme);
     }
 
     // Live local clock

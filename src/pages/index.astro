@@ -125,9 +125,19 @@ const words = headline.split(/(<em>.*?<\/em>|\s+)/).filter((w) => w && w.trim())
     <h2 class="contact-title serif reveal">
       Have an idea?<br /><em>Let’s talk.</em>
     </h2>
-    <a href={`mailto:${site.email}`} class="mail reveal" style="--d:.1s">
-      {site.email} <span class="arrow">↗</span>
-    </a>
+    <div class="mail-row reveal" style="--d:.1s">
+      <a href={`mailto:${site.email}`} class="mail">
+        {site.email} <span class="arrow">↗</span>
+      </a>
+      <ui-tooltip>
+        <ui-tooltip-trigger>
+          <button class="copy" type="button" aria-label="Copy email address" data-copy-email={site.email}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+          </button>
+        </ui-tooltip-trigger>
+        <ui-tooltip-content class="tip">Copy email</ui-tooltip-content>
+      </ui-tooltip>
+    </div>
     <ul class="socials reveal" style="--d:.2s">
       {
         site.socials.map((s) => (
@@ -388,6 +398,26 @@ const words = headline.split(/(<em>.*?<\/em>|\s+)/).filter((w) => w && w.trim())
     font-size: var(--step-5);
     line-height: 0.95;
     letter-spacing: -0.035em;
+  }
+  .mail-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .copy {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    transition: background 0.25s, color 0.25s;
+  }
+  .copy:hover {
+    background: var(--ink);
+    color: var(--paper);
   }
   .mail {
     font-size: var(--step-2);
